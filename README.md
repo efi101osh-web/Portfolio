@@ -16,7 +16,8 @@ assets/           CV (PDF) and the site icon
 ## How to edit
 
 - **Add a project:** in `index.html`, copy a whole `<article class="project"> ... </article>` block, paste it under the others, and change the text and links.
-- **Add a live demo link or LinkedIn:** search `index.html` for `YOUR-LIVE-LINK` or `YOUR-NAME`, remove the `<!--` and `-->` around that line, and paste your link.
+- **Add a live demo link:** copy the `Live demo` link from the AcadPortal card into another project and change the address.
+- **Add LinkedIn:** search `index.html` for `YOUR-NAME`, remove the `<!--` and `-->` around those lines, and paste your link.
 - **Update the CV:** replace `assets/Efioshomoshi-Ajayi-CV.pdf` with the new file, keeping the same name.
 - **Change the main colour:** change `--accent` at the top of `css/style.css`.
 
