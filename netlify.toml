@@ -1,0 +1,17 @@
+# Netlify settings for this portfolio.
+# There is no build step: Netlify serves the files in this folder as they are.
+
+[build]
+  publish = "."
+
+# Security headers for every page.
+# The Content-Security-Policy only lets the page load its own files and Google Fonts,
+# which blocks injected scripts and stops other sites from framing this one.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"

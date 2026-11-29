@@ -1,76 +1,56 @@
-// Small extras for the portfolio. The page still works if this file fails to load.
-
+// Small extras. The page works fully without this file.
 (function () {
   var root = document.documentElement;
 
-  // ---- Light / dark switch (remembers your choice) ----
-  var themeBtn = document.getElementById("theme-toggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
-      var next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      localStorage.setItem("theme", next);
+  // ---- Light / dark switch ----
+  var themeSwitch = document.getElementById("theme-switch");
+  function labelSwitch() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    themeSwitch.setAttribute("aria-label", dark ? "Use light theme" : "Use dark theme");
+  }
+  if (themeSwitch) {
+    labelSwitch();
+    themeSwitch.addEventListener("click", function () {
+      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) { /* private mode: ignore */ }
+      labelSwitch();
     });
   }
 
-  // ---- Phone menu ----
-  var menuBtn = document.getElementById("menu-toggle");
-  var links = document.getElementById("nav-links");
-  function closeMenu() {
-    links.classList.remove("is-open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    menuBtn.setAttribute("aria-label", "Open menu");
-  }
-  if (menuBtn && links) {
-    menuBtn.addEventListener("click", function () {
-      var open = links.classList.toggle("is-open");
-      menuBtn.setAttribute("aria-expanded", String(open));
-      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    });
-    links.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", closeMenu); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+  // ---- Line under the top bar once the page scrolls ----
+  var topbar = document.querySelector(".topbar");
+  function onScroll() { topbar.classList.toggle("is-scrolled", window.scrollY > 4); }
+  if (topbar) {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
-  // ---- Line under the nav once you scroll ----
-  var nav = document.querySelector(".nav");
-  function onScroll() { nav.classList.toggle("is-scrolled", window.scrollY > 8); }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  // ---- Highlight the nav link for the section on screen ----
-  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav__links a"));
-  var sections = navLinks
-    .map(function (a) { return document.querySelector(a.getAttribute("href")); })
-    .filter(Boolean);
-
-  if ("IntersectionObserver" in window) {
-    var spy = new IntersectionObserver(function (entries) {
+  // ---- Mark the menu link for the section on screen ----
+  var links = Array.prototype.slice.call(document.querySelectorAll(".topnav a"));
+  if ("IntersectionObserver" in window && links.length) {
+    var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        navLinks.forEach(function (a) {
-          a.classList.toggle("is-active", a.getAttribute("href") === "#" + entry.target.id);
+        links.forEach(function (a) {
+          var on = a.getAttribute("href") === "#" + entry.target.id;
+          a.classList.toggle("is-active", on);
+          if (on) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
         });
       });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach(function (s) { spy.observe(s); });
+    }, { rootMargin: "-40% 0px -55% 0px" });
 
-    // ---- Gentle fade-in as things scroll into view ----
-    var items = document.querySelectorAll(".section__head, .about__text, .facts, .project, .skill-card, .contact__card");
-    var fader = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          fader.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    items.forEach(function (el) {
-      el.classList.add("reveal");
-      fader.observe(el);
+    links.forEach(function (a) {
+      var section = document.querySelector(a.getAttribute("href"));
+      if (section) observer.observe(section);
     });
+    // The intro has no menu link, so reaching it clears the highlight
+    var intro = document.getElementById("intro");
+    if (intro) observer.observe(intro);
   }
 
   // ---- Keep the footer year current ----
   var year = document.getElementById("year");
-  if (year) year.textContent = new Date().getFullYear();
+  if (year) year.textContent = String(new Date().getFullYear());
 })();
